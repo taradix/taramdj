@@ -23,7 +23,8 @@ $(NODE_MODULES): package-lock.json
 .PHONY: setup
 setup: $(NODE_MODULES)
 
-NGINX_IMAGE := nginx:1.29.4-alpine
+# The nginx image compose.yml pins, which Renovate bumps.
+NGINX_IMAGE = $(or $(shell SERVER_HOSTNAME=check SHEET_ID=check docker compose config --format json | jq -r '.services.nginx.image // empty'),$(error No nginx image in compose.yml))
 
 # nginx -t verifies that ssl_certificate files exist, so it needs a throwaway
 # certificate at the path the config expects.
@@ -45,25 +46,26 @@ check: $(NODE_MODULES) check-nginx
 	@echo "==> Linting docker compose files..."
 	@npm run lint
 
-COMPOSE_DEV = docker compose -f compose.yml -f compose.dev.yml
+COMPOSE_DEV = docker compose -f compose.yml -f compose.test.yml -f compose.dev.yml
 
 .PHONY: dev
 dev:
-	@$(COMPOSE_DEV) up -d
+	@$(COMPOSE_DEV) up -d --build
 	@echo ""
 	@echo "Application started! (development)"
 	@echo "Calendrier: https://localhost"
 
+# The images of the checked-out commit, which CI tagged with its SHA.
+deploy undeploy: export IMAGE_TAG ?= $(shell git rev-parse HEAD)
+
 .PHONY: deploy
 deploy:
-	@echo "==> Pulling external images..."
+	@echo "==> Pulling images..."
 	@docker compose pull --quiet
-	@echo "==> Building images..."
-	@docker compose build --pull
 	@echo "==> Stopping and recreating services..."
 	@docker compose up --detach --remove-orphans --wait
-	@echo "==> Removing dangling images..."
-	@docker image prune --force
+	@echo "==> Removing unused images older than a week..."
+	@docker image prune --all --force --filter "until=168h"
 	@echo "==> Deployment complete!"
 	@docker compose ps
 
