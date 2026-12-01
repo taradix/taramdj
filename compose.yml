@@ -3,7 +3,7 @@ include:
   - path: ./taracert/compose.yml
 services:
   frontend:
-    build: frontend
+    image: ghcr.io/taradix/taramdj-frontend:${IMAGE_TAG:-dev}
     environment:
       SHEET_ID: ${SHEET_ID}
       SHEET_TAB: ${SHEET_TAB:-Evenements}
