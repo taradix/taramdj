@@ -1,7 +1,4 @@
-ARG NODE_VERSION=24
-ARG NGINX_VERSION=1.29.4
-
-FROM node:${NODE_VERSION}-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
@@ -11,7 +8,9 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:${NGINX_VERSION}-alpine
+FROM nginx:1.29.4-alpine
+# Links the ghcr package to the repository.
+LABEL org.opencontainers.image.source=https://github.com/taradix/taramdj
 
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
