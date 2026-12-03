@@ -46,11 +46,9 @@ check: $(NODE_MODULES) check-nginx
 	@echo "==> Linting docker compose files..."
 	@npm run lint
 
-COMPOSE_DEV = docker compose -f compose.yml -f compose.test.yml -f compose.dev.yml
-
 .PHONY: dev
 dev:
-	@$(COMPOSE_DEV) up -d --build
+	@CERT_SELF_SIGNED=1 docker compose up -d --build
 	@echo ""
 	@echo "Application started! (development)"
 	@echo "Calendrier: https://localhost"
@@ -63,7 +61,7 @@ deploy:
 	@echo "==> Pulling images..."
 	@docker compose pull --quiet
 	@echo "==> Stopping and recreating services..."
-	@docker compose up --detach --remove-orphans --wait
+	@docker compose up --detach --remove-orphans --wait --no-build
 	@echo "==> Removing unused images older than a week..."
 	@docker image prune --all --force --filter "until=168h"
 	@echo "==> Deployment complete!"

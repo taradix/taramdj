@@ -105,7 +105,7 @@ Configuration
      - Services à recharger après renouvellement du certificat
    * - ``IPV4_NETWORK``
      - non
-     - ``172.22.8``
+     - ``172.22.1``
      - Sous-réseau Docker; ne doit pas entrer en conflit avec les autres projets
 
 Commandes
