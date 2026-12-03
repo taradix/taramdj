@@ -114,7 +114,6 @@ Commandes
 .. code-block:: sh
 
    make deploy      # déploiement
-   make dev         # développement (images construites localement, certificat auto-signé)
    make undeploy    # arrêt
    make check       # lint des fichiers compose
    make test        # tests du frontend

@@ -46,13 +46,6 @@ check: $(NODE_MODULES) check-nginx
 	@echo "==> Linting docker compose files..."
 	@npm run lint
 
-.PHONY: dev
-dev:
-	@CERT_SELF_SIGNED=1 docker compose up -d --build
-	@echo ""
-	@echo "Application started! (development)"
-	@echo "Calendrier: https://localhost"
-
 # The images of the checked-out commit, which CI tagged with its SHA.
 deploy undeploy: export IMAGE_TAG ?= $(shell git rev-parse HEAD)
 
