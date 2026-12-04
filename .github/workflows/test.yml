@@ -22,12 +22,18 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - name: Set up Python environment
+        uses: taradix/.github/actions/setup-uv-env@9724bc9d04b8a11088c35730ea407fe5d7b2f630 # v2
+        with:
+          extras: check
+          working-directory: backend
+
       - name: Run check target
         run: make check
 
-  # Builds the images, and on main pushes them as candidates for promote. No
-  # test runs them, so pull requests only check that they build.
-  images:
+  # Builds the images, runs the tests against them, and on main pushes those
+  # same images as candidates for promote.
+  backend-test:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -41,9 +47,21 @@ jobs:
           submodules: true
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@c7d100500114416bc7d7fb7aef1b16ed9e2b3a6e # v2
+        uses: taradix/.github/actions/build-images@9724bc9d04b8a11088c35730ea407fe5d7b2f630 # v2
+
+      - name: Set up Python environment
+        uses: taradix/.github/actions/setup-uv-env@9724bc9d04b8a11088c35730ea407fe5d7b2f630 # v2
         with:
-          output: ${{ github.event_name == 'push' && 'registry' || 'cacheonly' }}
+          extras: test
+          working-directory: backend
+
+      - name: Run backend test target
+        working-directory: backend
+        run: make test
+
+      - name: Push images
+        if: github.event_name == 'push'
+        uses: taradix/.github/actions/push-images@9724bc9d04b8a11088c35730ea407fe5d7b2f630 # v2
 
   frontend-test:
     runs-on: ubuntu-latest
@@ -72,11 +90,11 @@ jobs:
   # deletes them after 30 days, GitHub's re-run window.
   promote:
     if: github.event_name == 'push'
-    needs: [images, check, frontend-test]
+    needs: [backend-test, check, frontend-test]
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@c7d100500114416bc7d7fb7aef1b16ed9e2b3a6e # v2
+    uses: taradix/.github/.github/workflows/promote-images.yml@9724bc9d04b8a11088c35730ea407fe5d7b2f630 # v2
     with:
       from: ${{ github.sha }}-candidate
 

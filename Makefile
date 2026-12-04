@@ -1,4 +1,4 @@
-SUBDIRS := frontend
+SUBDIRS := backend frontend
 TARGETS := setup check test coverage
 
 .PHONY: $(TARGETS) $(SUBDIRS)
