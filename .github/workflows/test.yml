@@ -29,7 +29,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/build-images.yml@e40f48da6b93211dd29fd5084d6fa018fae4d409 # v2
+    uses: taradix/.github/.github/workflows/build-images.yml@e99ad4d144bd7de14b2abca10da13ce04c8d630b # v2
     with:
       tag: ${{ github.sha }}-candidate
 
@@ -63,7 +63,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@e40f48da6b93211dd29fd5084d6fa018fae4d409 # v2
+    uses: taradix/.github/.github/workflows/promote-images.yml@e99ad4d144bd7de14b2abca10da13ce04c8d630b # v2
     with:
       from: ${{ needs.images.outputs.tag }}
       promote: ${{ github.event_name == 'push' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
