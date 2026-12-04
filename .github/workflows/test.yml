@@ -25,7 +25,8 @@ jobs:
       - name: Run check target
         run: make check
 
-  # Builds the images, and on main pushes them as candidates for promote.
+  # Builds the images, and on main pushes them as candidates for promote. No
+  # test runs them, so pull requests only check that they build.
   images:
     runs-on: ubuntu-latest
     permissions:
@@ -40,11 +41,9 @@ jobs:
           submodules: true
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@2f952f638f9423d4811cd8d041c4c644565e0f22 # v2
-
-      - name: Push images
-        if: github.event_name == 'push'
-        uses: taradix/.github/actions/push-images@2f952f638f9423d4811cd8d041c4c644565e0f22 # v2
+        uses: taradix/.github/actions/build-images@c7d100500114416bc7d7fb7aef1b16ed9e2b3a6e # v2
+        with:
+          output: ${{ github.event_name == 'push' && 'registry' || 'cacheonly' }}
 
   frontend-test:
     runs-on: ubuntu-latest
@@ -77,10 +76,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@2f952f638f9423d4811cd8d041c4c644565e0f22 # v2
+    uses: taradix/.github/.github/workflows/promote-images.yml@c7d100500114416bc7d7fb7aef1b16ed9e2b3a6e # v2
     with:
       from: ${{ github.sha }}-candidate
-      promote: true
 
   server-deploy:
     if: github.event_name == 'push'
