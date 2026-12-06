@@ -107,6 +107,10 @@ Configuration
      - non
      - ``172.22.1``
      - Sous-réseau Docker; ne doit pas entrer en conflit avec les autres projets
+   * - ``NGINX_TRUSTED_PROXIES``
+     - non
+     - —
+     - Proxys qui envoient l'en-tête PROXY protocol au port 8443, comme taramux
 
 Commandes
 ---------

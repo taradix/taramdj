@@ -38,6 +38,8 @@ check-nginx:
 	docker run --rm \
 	  -v $$tmp:/etc/letsencrypt:ro \
 	  -v $(CURDIR)/nginx/conf.d/:/etc/nginx/conf.d/:ro \
+	  -v $(CURDIR)/nginx/docker-entrypoint.d/40-trusted-proxies.sh:/docker-entrypoint.d/40-trusted-proxies.sh:ro \
+	  -e NGINX_TRUSTED_PROXIES=172.22.8.239 \
 	  $(NGINX_IMAGE) nginx -t; \
 	status=$$?; rm -rf $$tmp; exit $$status
 
