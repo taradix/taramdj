@@ -110,7 +110,7 @@ Configuration
    * - ``NGINX_TRUSTED_PROXIES``
      - non
      - —
-     - Proxys qui envoient l'en-tête PROXY protocol au port 8443, comme taramux
+     - Proxys qui envoient l'en-tête PROXY protocol au port 8443
 
 Commandes
 ---------
