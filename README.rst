@@ -1,80 +1,87 @@
-TaraMDJ - Maison des Jeunes
-===========================
+TaraMDJ
+=======
 
-Calendrier web alimenté par un tableur Google public.
+.. image:: https://github.com/taradix/taramdj/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/taradix/taramdj/actions/workflows/test.yml
+   :alt: Test
 
-Fonctionnement
---------------
+Maison des Jeunes calendar.
 
-1. Les événements sont saisis dans un tableur Google partagé en lecture.
-2. Le nginx du conteneur ``frontend`` expose ce tableur en CSV sous
-   ``/evenements.csv`` et garde la réponse en cache 5 minutes.
-3. Le navigateur lit ce CSV et dessine la grille du mois.
+How it works
+------------
 
-L'identifiant du tableur ne quitte jamais le serveur, il n'y a ni CORS, ni clé
-d'API, et Google reçoit une requête par 5 minutes au lieu d'une par visite.
+1. Events are entered in a Google spreadsheet shared read-only.
+2. The nginx of the ``frontend`` container serves that spreadsheet as CSV at
+   ``/evenements.csv`` and caches the response for 5 minutes.
+3. The browser reads the CSV and draws the month grid.
 
-Le tableur
-----------
+The spreadsheet ID never leaves the server, there's no CORS and no API key,
+and Google gets one request every 5 minutes instead of one per visit.
 
-Un onglet (``SHEET_TAB``, ``Evenements`` par défaut) avec une ligne d'en-tête :
+The spreadsheet
+---------------
+
+One tab (``SHEET_TAB``, ``Evenements`` by default) with a header row:
 
 .. list-table::
    :header-rows: 1
    :widths: 15 15 70
 
-   * - Colonne
-     - Requise
-     - Contenu
+   * - Column
+     - Required
+     - Content
    * - ``Début``
-     - oui
-     - ``AAAA-MM-JJ`` ou ``AAAA-MM-JJ HH:MM``
+     - yes
+     - ``YYYY-MM-DD`` or ``YYYY-MM-DD HH:MM``
    * - ``Fin``
-     - non
-     - même format; vide = événement d'une seule journée
+     - no
+     - same format; empty = single-day event
    * - ``Titre``
-     - oui
-     - nom affiché dans la case du jour
+     - yes
+     - name shown in the day's cell
    * - ``Lieu``
-     - non
-     - affiché dans le panneau de détails
+     - no
+     - shown in the details panel
    * - ``Lien``
-     - non
-     - URL « Plus de détails »
+     - no
+     - "Plus de détails" URL
    * - ``Description``
-     - non
-     - texte libre; les virgules sont permises
+     - no
+     - free text; commas are allowed
 
-Les rangées sans ``Début`` valide ou sans ``Titre`` sont ignorées, ce qui permet
-de laisser des brouillons dans le tableur.
+Rows without a valid ``Début`` or without a ``Titre`` are skipped, so drafts
+can stay in the spreadsheet.
 
-**Important** : mettre les colonnes ``Début`` et ``Fin`` en format
-*Texte brut* (Format > Nombre > Texte brut), sinon Sheets réécrit les dates.
+**Important**: format the ``Début`` and ``Fin`` columns as *Plain text*
+(Format > Number > Plain text), otherwise Sheets rewrites the dates.
 
-Les heures sont affichées telles quelles, sans conversion de fuseau horaire :
-``19:00`` dans le tableur s'affiche ``19:00``.
+Times are shown as entered, without time zone conversion: ``19:00`` in the
+spreadsheet shows ``19:00``.
 
-Partage du tableur
-~~~~~~~~~~~~~~~~~~
-
-Partager > Accès général > « Tous les utilisateurs disposant du lien » >
-*Lecteur*. Copier l'identifiant depuis l'URL :
+To share the spreadsheet: Share > General access > "Anyone with the link" >
+*Viewer*. Copy the ID from the URL:
 
 .. code-block::
 
    https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit
 
-Installation
-------------
+Setup
+-----
 
-.. code-block:: sh
+Copy ``.env.example`` to ``.env`` and fill in the values:
 
-   git clone git@github.com:taradix/taramdj.git
-   cd taramdj
-   git submodule update --init --recursive
-   cp .env.example .env
-   # renseigner SERVER_HOSTNAME et SHEET_ID
-   make deploy
+.. code-block:: text
+
+    cp .env.example .env
+
+Issue the first certificate, as described in `taracert
+<https://github.com/taradix/taracert#first-certificate>`_.
+
+Deploy:
+
+.. code-block:: text
+
+    make deploy
 
 Configuration
 -------------
@@ -84,47 +91,36 @@ Configuration
    :widths: 25 10 15 50
 
    * - Variable
-     - Requise
-     - Défaut
-     - Rôle
+     - Required
+     - Default
+     - Purpose
    * - ``SERVER_HOSTNAME``
-     - oui
+     - yes
      - —
-     - Nom d'hôte public, aussi le CN du certificat
+     - Public hostname, also the certificate CN
    * - ``SHEET_ID``
-     - oui
+     - yes
      - —
-     - Identifiant du tableur Google
+     - Google spreadsheet ID
    * - ``SHEET_TAB``
-     - non
+     - no
      - ``Evenements``
-     - Nom de l'onglet contenant les événements
+     - Name of the tab with the events
    * - ``RELOAD_SERVICES``
-     - non
+     - no
      - —
-     - Services à recharger après renouvellement du certificat
+     - Services to reload after a certificate renewal
    * - ``IPV4_NETWORK``
-     - non
+     - no
      - ``172.22.1``
-     - Sous-réseau Docker; ne doit pas entrer en conflit avec les autres projets
+     - Docker subnet; must not conflict with other projects
    * - ``NGINX_TRUSTED_PROXIES``
-     - non
+     - no
      - —
-     - Proxys qui envoient l'en-tête PROXY protocol au port 8443
+     - Proxies that send the PROXY protocol header to port 8443
 
-Commandes
----------
-
-.. code-block:: sh
-
-   make deploy      # déploiement
-   make undeploy    # arrêt
-   make check       # lint des fichiers compose
-   make test        # tests du frontend
-   make clean       # nettoyage des fichiers ignorés
-
-Développement
--------------
+Development
+-----------
 
 .. code-block:: sh
 
@@ -132,29 +128,5 @@ Développement
    npm install
    SHEET_ID=... npm run dev
 
-En développement, Vite relaie lui-même ``/evenements.csv`` vers Google; nginx
-n'est pas dans le chemin.
-
-Architecture
-------------
-
-.. code-block::
-
-   navigateur
-       │  https
-       ▼
-   nginx (TLS, certificat taracert)
-       │  http
-       ▼
-   frontend (nginx : dist/ + cache du CSV)
-       │  https
-       ▼
-   docs.google.com
-
-Le certificat est géré par le sous-module ``taracert`` (renouvellement Let's
-Encrypt, bootstrap auto-signé en développement).
-
-Licence
--------
-
-Voir ``LICENSE.rst``.
+In development, Vite proxies ``/evenements.csv`` to Google itself; nginx isn't
+in the path.
