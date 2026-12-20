@@ -15,6 +15,7 @@ def env_vars():
     return {
         "SERVER_HOSTNAME": "test.local",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
         "SHEET_ID": "test",
     }
 
@@ -45,6 +46,14 @@ def compose_server(env_file, process, request):
         pull=PullPolicy.MISSING if image_tag else None,
         process=process,
     )
+
+
+@pytest.fixture(scope="session")
+def certbot_service(compose_server):
+    """Certbot service fixture, with a self-signed dev cert."""
+    server = compose_server("Ready")
+    with server.run("certbot") as service:
+        yield service
 
 
 @pytest.fixture(scope="session")
