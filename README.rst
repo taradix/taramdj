@@ -130,3 +130,9 @@ Development
 
 In development, Vite proxies ``/evenements.csv`` to Google itself; nginx isn't
 in the path.
+
+
+Contributing
+------------
+
+See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
