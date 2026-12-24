@@ -10,9 +10,10 @@ from pytest_xdocker.compose import ComposeServer, PullPolicy
 
 
 @pytest.fixture(scope="session")
-def env_vars():
+def env_vars(compose_project_name):
     """Environment variables for the services."""
     return {
+        "COMPOSE_PROJECT_NAME": compose_project_name,
         "SERVER_HOSTNAME": "test.local",
         "CERT_SELF_SIGNED": "1",
         "CERT_RELOAD_INTERVAL": "1",
