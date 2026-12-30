@@ -27,6 +27,9 @@ export default defineConfig(({ mode }) => {
       environment: 'happy-dom',
       setupFiles: './src/test/setup.ts',
       css: true,
+      coverage: {
+        thresholds: { statements: 90, branches: 85, functions: 90, lines: 90 },
+      },
     },
   }
 })
