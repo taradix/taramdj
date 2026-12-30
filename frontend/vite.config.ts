@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
       coverage: {
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
-        thresholds: { statements: 60, branches: 50, functions: 35, lines: 60 },
+        thresholds: { statements: 95, branches: 95, functions: 95, lines: 95 },
       },
     },
   }
