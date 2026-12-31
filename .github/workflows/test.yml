@@ -28,7 +28,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@a26a1667189d120852bee634f7808284a30cab56 # v5
+        uses: taradix/.github/actions/setup-uv-env@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
         with:
           extras: check
           working-directory: backend
@@ -54,10 +54,10 @@ jobs:
           persist-credentials: false
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@a26a1667189d120852bee634f7808284a30cab56 # v5
+        uses: taradix/.github/actions/build-images@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@a26a1667189d120852bee634f7808284a30cab56 # v5
+        uses: taradix/.github/actions/setup-uv-env@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
         with:
           extras: test
           working-directory: backend
@@ -68,7 +68,7 @@ jobs:
 
       - name: Push images
         if: github.event_name == 'push'
-        uses: taradix/.github/actions/push-images@a26a1667189d120852bee634f7808284a30cab56 # v5
+        uses: taradix/.github/actions/push-images@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
 
   frontend-test:
     runs-on: ubuntu-latest
@@ -105,7 +105,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@a26a1667189d120852bee634f7808284a30cab56 # v5
+    uses: taradix/.github/.github/workflows/promote-images.yml@6f1b4cd8b33bbc492f09445a97911c357506ed48 # v5
     with:
       from: ${{ github.sha }}-candidate
 
