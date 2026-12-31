@@ -60,6 +60,9 @@ jobs:
         with:
           no-cache: ${{ github.event_name == 'schedule' }}
 
+      - name: Scan images
+        uses: taradix/.github/actions/scan-images@e014ebea4a15ce9b67ad097dd14e433047a2491b # v5
+
       - name: Set up Python environment
         uses: taradix/.github/actions/setup-uv-env@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
         with:
