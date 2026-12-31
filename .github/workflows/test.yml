@@ -30,7 +30,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
+        uses: taradix/.github/actions/setup-uv-env@e014ebea4a15ce9b67ad097dd14e433047a2491b # v5
         with:
           extras: check
           working-directory: backend
@@ -56,12 +56,12 @@ jobs:
           persist-credentials: false
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
+        uses: taradix/.github/actions/build-images@e014ebea4a15ce9b67ad097dd14e433047a2491b # v5
         with:
           no-cache: ${{ github.event_name == 'schedule' }}
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
+        uses: taradix/.github/actions/setup-uv-env@e014ebea4a15ce9b67ad097dd14e433047a2491b # v5
         with:
           extras: test
           working-directory: backend
@@ -72,7 +72,7 @@ jobs:
 
       - name: Push images
         if: github.event_name != 'pull_request'
-        uses: taradix/.github/actions/push-images@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
+        uses: taradix/.github/actions/push-images@e014ebea4a15ce9b67ad097dd14e433047a2491b # v5
 
   frontend-test:
     runs-on: ubuntu-latest
@@ -109,7 +109,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
+    uses: taradix/.github/.github/workflows/promote-images.yml@e014ebea4a15ce9b67ad097dd14e433047a2491b # v5
     with:
       from: ${{ github.sha }}-candidate
 
@@ -127,4 +127,4 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: taradix/.github/.github/workflows/security-scan.yml@66cdb935cf25ccbd06150e88a06fdec4b6f4f8a8 # v5
+    uses: taradix/.github/.github/workflows/security-scan.yml@e014ebea4a15ce9b67ad097dd14e433047a2491b # v5
