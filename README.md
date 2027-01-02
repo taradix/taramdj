@@ -59,17 +59,6 @@ Deploy:
 make deploy
 ```
 
-## Configuration
-
-| Variable                | Required | Default      | Purpose                                                  |
-|-------------------------|----------|--------------|----------------------------------------------------------|
-| `SERVER_HOSTNAME`       | yes      | —            | Public hostname, also the certificate CN                 |
-| `SHEET_ID`              | yes      | —            | Google spreadsheet ID                                    |
-| `SHEET_TAB`             | no       | `Evenements` | Name of the tab with the events                          |
-| `RELOAD_SERVICES`       | no       | —            | Services to reload after a certificate renewal           |
-| `IPV4_NETWORK`          | no       | `172.22.1`   | Docker subnet; must not conflict with other projects     |
-| `NGINX_TRUSTED_PROXIES` | no       | —            | Proxies that send the PROXY protocol header to port 8443 |
-
 ## Development
 
 ```sh
